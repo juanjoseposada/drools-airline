@@ -1,0 +1,165 @@
+package rules
+
+import com.udea.droolrules.model.FlightRequest
+import com.udea.droolrules.model.FlightResponse
+import com.udea.droolrules.model.Passenger
+
+// =====================================================
+// 1. UpgradeToBusinessClassForFrequentFlyersWithDelays
+// =====================================================
+rule "UpgradeToBusinessClassForFrequentFlyersWithDelays"
+when
+    $req : FlightRequest(flightDelayMinutes > 60, $p : passenger)
+    $resp : FlightResponse()
+    Passenger(frequentFlyerStatus == "Gold" || frequentFlyerStatus == "Platinum")
+then
+    $resp.setUpgradedToBusiness(true);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Ascenso a clase ejecutiva por estatus y retraso.");
+    $resp.setApproved(true);
+    update($resp);
+    System.out.println("✅ Regla activada: UpgradeToBusinessClassForFrequentFlyersWithDelays");
+end
+
+// ===================================
+// 2. PriorityCheckInForSeniors
+// ===================================
+rule "PriorityCheckInForSeniors"
+when
+    $req : FlightRequest($p : passenger)
+    $resp : FlightResponse()
+    Passenger(age > 65)
+then
+    $resp.setCheckInPriority(true);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Check-in prioritario para adulto mayor.");
+    update($resp);
+    System.out.println("✅ Regla activada: PriorityCheckInForSeniors");
+end
+
+// ===================================
+// 3. DiscountForLightLuggage
+// ===================================
+rule "DiscountForLightLuggage"
+when
+    $req : FlightRequest(luggageWeight < 10)
+    $resp : FlightResponse()
+then
+    $resp.setDiscount($resp.getDiscount() + 0.10);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Descuento por equipaje ligero (10%).");
+    $resp.setApproved(true);
+    update($resp);
+    System.out.println("✅ Regla activada: DiscountForLightLuggage");
+end
+
+// ===================================
+// 4. DenyUpgradeForOverweightLuggage
+// ===================================
+rule "DenyUpgradeForOverweightLuggage"
+when
+    $req : FlightRequest(luggageWeight > 23)
+    $resp : FlightResponse()
+then
+    $resp.setEligibleForUpgrade(false);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "No elegible para ascensos: equipaje con sobrepeso.");
+    update($resp);
+    System.out.println("✅ Regla activada: DenyUpgradeForOverweightLuggage");
+end
+
+// ===================================
+// 5. AssignEmergencyExitSeatToYoungAdults
+// ===================================
+rule "AssignEmergencyExitSeatToYoungAdults"
+when
+    $req : FlightRequest(emergencyExitAvailable == true, seatPreference == "Any", $p : passenger)
+    $resp : FlightResponse()
+    Passenger(age >= 18 && age <= 40)
+then
+    $resp.setEmergencyExitAssigned(true);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Asignado asiento de salida de emergencia.");
+    update($resp);
+    System.out.println("✅ Regla activada: AssignEmergencyExitSeatToYoungAdults");
+end
+
+// ===================================
+// 6. CompensationForExtremeDelays
+// ===================================
+rule "CompensationForExtremeDelays"
+when
+    $req : FlightRequest(flightDelayMinutes > 180)
+    $resp : FlightResponse()
+then
+    $resp.setCompensationAmount($resp.getCompensationAmount() + 200.0);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Compensación por retraso extremo ($200).");
+    $resp.setApproved(true);
+    update($resp);
+    System.out.println("✅ Regla activada: CompensationForExtremeDelays");
+end
+
+// ===================================
+// 7. ExtraLoyaltyPointsForLongFlights
+// ===================================
+rule "ExtraLoyaltyPointsForLongFlights"
+when
+    $req : FlightRequest(flightDurationHours > 5, $p : passenger)
+    $resp : FlightResponse()
+    Passenger(frequentFlyerStatus != "Basic")
+then
+    $resp.setLoyaltyPointsAdded($resp.getLoyaltyPointsAdded() + 500);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Puntos de lealtad extra: 500.");
+    update($resp);
+    System.out.println("✅ Regla activada: ExtraLoyaltyPointsForLongFlights");
+end
+
+// ===================================
+// 8. RestrictLuggageOnShortFlights
+// ===================================
+rule "RestrictLuggageOnShortFlights"
+when
+    $req : FlightRequest(luggageWeight > 15, flightDurationHours < 2)
+    $resp : FlightResponse()
+then
+    $resp.setLuggageAllowed(false);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Equipaje no permitido en vuelo corto (>15kg en <2h).");
+    $resp.setApproved(false);
+    update($resp);
+    System.out.println("✅ Regla activada: RestrictLuggageOnShortFlights");
+end
+
+// ===================================
+// 9. VipLoungeAccessForPlatinumMembers
+// ===================================
+rule "VipLoungeAccessForPlatinumMembers"
+when
+    $req : FlightRequest($p : passenger)
+    $resp : FlightResponse()
+    Passenger(frequentFlyerStatus == "Platinum")
+then
+    $resp.setVipLoungeAccess(true);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Acceso a salón VIP (Platinum).");
+    update($resp);
+    System.out.println("✅ Regla activada: VipLoungeAccessForPlatinumMembers");
+end
+
+// ===================================
+// 10. PreferentialSeatForFamilies
+// ===================================
+rule "PreferentialSeatForFamilies"
+when
+    $req : FlightRequest(seatPreference == "Any", $p : passenger)
+    $resp : FlightResponse()
+    Passenger(travelingWithChildren == true)
+then
+    $resp.setPreferentialSeatAssigned(true);
+    $resp.setMessage(($resp.getMessage() == null ? "" : $resp.getMessage() + " | ")
+                     + "Asignado asiento preferencial para familia.");
+    update($resp);
+    System.out.println("✅ Regla activada: PreferentialSeatForFamilies");
+end

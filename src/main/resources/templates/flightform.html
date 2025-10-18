@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluación de Vuelo</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light p-4">
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Formulario de Evaluación de Vuelo</h2>
+    <form th:action="@{/flight/evaluate}" th:object="${flightRequest}" method="post" class="card p-4 shadow-lg">
+
+        <h4>Información del Pasajero</h4>
+        <div class="mb-3">
+            <label>Nombre:</label>
+            <input type="text" th:field="*{passenger.name}" class="form-control" required/>
+        </div>
+
+        <div class="mb-3">
+            <label>Edad:</label>
+            <input type="number" th:field="*{passenger.age}" class="form-control" required/>
+        </div>
+
+        <div class="mb-3">
+            <label>Ingresos Mensuales (USD):</label>
+            <input type="number" step="0.01" th:field="*{passenger.monthlyIncome}" class="form-control"/>
+        </div>
+
+        <div class="mb-3">
+            <label>Puntaje Crediticio:</label>
+            <input type="number" th:field="*{passenger.creditScore}" class="form-control"/>
+        </div>
+
+        <div class="mb-3">
+            <label>Estatus de Viajero Frecuente:</label>
+            <select th:field="*{passenger.frequentFlyerStatus}" class="form-select">
+                <option value="Basic">Basic</option>
+                <option value="Silver">Silver</option>
+                <option value="Gold">Gold</option>
+                <option value="Platinum">Platinum</option>
+            </select>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input type="checkbox" th:field="*{passenger.travelingWithChildren}" class="form-check-input"/>
+            <label class="form-check-label">Viaja con niños</label>
+        </div>
+
+        <hr/>
+
+        <h4>Detalles del Vuelo</h4>
+        <div class="mb-3">
+            <label>Vuelo Internacional:</label>
+            <input type="checkbox" th:field="*{international}" class="form-check-input"/>
+        </div>
+
+        <div class="mb-3">
+            <label>Temporada:</label>
+            <select th:field="*{season}" class="form-select">
+                <option value="Alta">Alta</option>
+                <option value="Baja">Baja</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>Peso del Equipaje (kg):</label>
+            <input type="number" step="0.1" th:field="*{luggageWeight}" class="form-control"/>
+        </div>
+
+        <div class="mb-3">
+            <label>Duración del Vuelo (horas):</label>
+            <input type="number" step="0.1" th:field="*{flightDurationHours}" class="form-control"/>
+        </div>
+
+        <div class="mb-3">
+            <label>Retraso (minutos):</label>
+            <input type="number" th:field="*{flightDelayMinutes}" class="form-control"/>
+        </div>
+
+        <div class="mb-3">
+            <label>Preferencia de Asiento:</label>
+            <select th:field="*{seatPreference}" class="form-select">
+                <option value="Any">Cualquiera</option>
+                <option value="Window">Ventana</option>
+                <option value="Aisle">Pasillo</option>
+            </select>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input type="checkbox" th:field="*{emergencyExitAvailable}" class="form-check-input"/>
+            <label class="form-check-label">Asiento de emergencia disponible</label>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary mt-3">Evaluar Vuelo</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
